@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="おしどり旅行">
+<meta name="theme-color" content="#FBF3F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#201720" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>おしどり旅行</title>
+<style>
+  :root{
+    --font-round: ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    --font-body: -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",system-ui,sans-serif;
+    --bg:#FBF3F0; --card:#FFFFFF; --surface2:#FDF7F5; --ink:#3A2B33; --sub:#93777F;
+    --line:#F0E1E5; --coral:#E56B93; --coral-d:#C9527B; --teal:#2F8F9D;
+    --teal-d:#23707C; --teal-soft:#DDEFF1; --gold:#D68A38; --sage:#4E9E80;
+    --pink:#FBE3EC; --shadow:0 6px 22px rgba(200,120,150,.14);
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#201720; --card:#2C2029; --surface2:#342531; --ink:#F4E7EC; --sub:#B99BA8;
+    --line:#3D2C37; --coral:#F384AB; --coral-d:#F384AB; --teal:#62BAC7;
+    --teal-d:#62BAC7; --teal-soft:#23383D; --gold:#E7B274; --sage:#82C6A9;
+    --pink:#43303B; --shadow:0 6px 22px rgba(0,0,0,.35);
+  }}
+  :root[data-theme="light"]{
+    --bg:#FBF3F0; --card:#FFFFFF; --surface2:#FDF7F5; --ink:#3A2B33; --sub:#93777F;
+    --line:#F0E1E5; --coral:#E56B93; --coral-d:#C9527B; --teal:#2F8F9D;
+    --teal-d:#23707C; --teal-soft:#DDEFF1; --gold:#D68A38; --sage:#4E9E80;
+    --pink:#FBE3EC; --shadow:0 6px 22px rgba(200,120,150,.14);
+  }
+  :root[data-theme="dark"]{
+    --bg:#201720; --card:#2C2029; --surface2:#342531; --ink:#F4E7EC; --sub:#B99BA8;
+    --line:#3D2C37; --coral:#F384AB; --coral-d:#F384AB; --teal:#62BAC7;
+    --teal-d:#62BAC7; --teal-soft:#23383D; --gold:#E7B274; --sage:#82C6A9;
+    --pink:#43303B; --shadow:0 6px 22px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--font-body); color:var(--ink); line-height:1.6;
+    background:
+      radial-gradient(120% 90% at 92% -8%, var(--pink) 0%, transparent 52%),
+      radial-gradient(120% 90% at 2% 2%, var(--teal-soft) 0%, transparent 42%),
+      var(--bg);
+    background-attachment:fixed;
+    padding-bottom:calc(72px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  h2.sec,.stat b,.countdown .big,.brand .ttl,.summary,.num{font-family:var(--font-round);font-variant-numeric:tabular-nums}
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px}
+  header.app{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;
+    border-bottom:1px solid var(--line)
+  }
+  header.app .brand{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:11px}
+  header.app .mark{width:40px;height:40px;border-radius:12px;flex:none;box-shadow:var(--shadow);display:block}
+  header.app .ttl{font-weight:800;font-size:18px;letter-spacing:.01em;color:var(--ink);line-height:1.15}
+  header.app .sub{font-size:11.5px;color:var(--sub);line-height:1.2}
+  h2.sec{font-size:16px;margin:22px 2px 10px;display:flex;align-items:center;gap:6px}
+  .card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px;margin:12px 0}
+  .muted{color:var(--sub);font-size:13px}
+  .btn{border:none;border-radius:999px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+  .btn.primary{background:var(--coral);color:#fff}
+  .btn.teal{background:var(--teal);color:#fff}
+  .btn.ghost{background:var(--pink);color:var(--coral-d)}
+  .btn.sm{padding:7px 13px;font-size:13px}
+  .btn.block{display:block;width:100%}
+  .row{display:flex;gap:8px;align-items:center}
+  .grow{flex:1}
+  input,select,textarea{
+    font-family:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:12px;
+    padding:10px 12px;width:100%;background:var(--surface2);color:var(--ink)
+  }
+  input:focus,select,textarea:focus{outline:none;border-color:var(--coral)}
+  textarea{resize:vertical;min-height:64px}
+  label.fld{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px;font-weight:700}
+  .chip{display:inline-flex;align-items:center;gap:4px;background:var(--pink);color:var(--coral-d);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;margin:2px}
+  .chip.on{background:var(--teal);color:#fff}
+  .pill{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
+
+  /* bottom nav */
+  nav.tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:color-mix(in srgb, var(--card) 92%, transparent);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);display:flex;
+    padding-bottom:env(safe-area-inset-bottom)
+  }
+  nav.tabs button{
+    flex:1;background:none;border:none;padding:9px 2px 8px;cursor:pointer;
+    color:var(--sub);font-size:10px;font-weight:700;font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:2px
+  }
+  nav.tabs button .ic{font-size:21px;line-height:1}
+  nav.tabs button.act{color:var(--coral-d)}
+
+  /* map */
+  .mapgrid{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-top:8px}
+  .tile{
+    aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;
+    font-size:8px;font-weight:800;text-align:center;line-height:1.05;padding:1px;
+    background:#efe6df;color:#b6a89f;cursor:pointer;position:relative;overflow:hidden
+  }
+  .tile.lv1{background:#d5f0ea;color:#3f8a81}
+  .tile.lv2{background:#8fd9cf;color:#12564f}
+  .tile.lv3{background:#2fb6a8;color:#fff}
+  .tile.lv4{background:#1f8f83;color:#fff;box-shadow:inset 0 0 0 2px var(--gold)}
+  .tile .star{position:absolute;top:0;right:1px;font-size:7px}
+  .gauge{height:14px;background:var(--pink);border-radius:999px;overflow:hidden;margin-top:6px}
+  .gauge>span{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--coral));border-radius:999px;transition:width .5s}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11px;color:var(--sub)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:3px;vertical-align:-1px}
+
+  /* stat tiles */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat{background:linear-gradient(160deg,var(--card),var(--surface2));border-radius:16px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:22px;color:var(--coral-d);line-height:1.1}
+  .stat span{font-size:10px;color:var(--sub);font-weight:700}
+
+  .countdown{background:linear-gradient(135deg,#2fb6a8,#38c6b0);color:#fff;border-radius:20px;padding:18px;text-align:center;box-shadow:0 8px 24px rgba(47,182,168,.35)}
+  .countdown .big{font-size:44px;font-weight:900;line-height:1;letter-spacing:-.02em}
+  .countdown .lbl{font-size:13px;opacity:.95;margin-top:4px}
+
+  .listitem{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+  .listitem:last-child{border-bottom:none}
+  .tag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;white-space:nowrap}
+  .tag.plan{background:#e7f0ff;color:#3b6fd4}
+  .tag.done{background:#e9f7ee;color:#2a9d54}
+  .stars{color:var(--gold);font-size:15px;letter-spacing:1px}
+  .stars .off{color:#e8dcd3}
+
+  .check{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .check:last-child{border-bottom:none}
+  .cbox{width:24px;height:24px;border-radius:8px;border:2px solid var(--teal);flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;cursor:pointer}
+  .cbox.on{background:var(--teal)}
+  .check.on span.t{text-decoration:line-through;color:var(--sub)}
+
+  .budgetbar{height:10px;background:var(--pink);border-radius:999px;overflow:hidden;margin-top:6px}
+  .budgetbar>span{display:block;height:100%;border-radius:999px}
+
+  .memo{border-left:4px solid var(--coral);background:var(--card);border-radius:12px;padding:11px 13px;margin:9px 0;box-shadow:var(--shadow)}
+  .memo.learn{border-color:var(--gold)}
+  .memo.note{border-color:var(--teal)}
+  .memo .mt{font-size:11px;font-weight:800;margin-bottom:3px}
+
+  .fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:25;background:var(--coral);color:#fff;border:none;width:56px;height:56px;border-radius:50%;font-size:28px;box-shadow:0 8px 20px rgba(245,113,74,.5);cursor:pointer}
+
+  /* modal */
+  .modal{position:fixed;inset:0;z-index:50;background:rgba(58,50,48,.45);display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;animation:up .25s}
+  @keyframes up{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
+  .sheet h3{margin:2px 0 4px;font-size:17px}
+  .segwrap{display:flex;gap:6px;background:var(--pink);padding:4px;border-radius:12px;margin:4px 0}
+  .segwrap button{flex:1;border:none;background:none;padding:8px;border-radius:9px;font-weight:700;font-size:13px;color:var(--coral-d);font-family:inherit;cursor:pointer}
+  .segwrap button.on{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .empty{text-align:center;color:var(--sub);padding:30px 10px;font-size:14px}
+  .empty .e{font-size:40px;display:block;margin-bottom:6px}
+  .x{background:none;border:none;font-size:24px;color:var(--sub);cursor:pointer;padding:0 4px}
+  .del{color:#e0674f;font-weight:700;background:none;border:none;font-size:13px;cursor:pointer;font-family:inherit}
+  a.link{color:var(--teal-d);font-weight:700;text-decoration:none;font-size:13px}
+  /* dark-mode tweaks for hardcoded-light chips/tiles */
+  @media (prefers-color-scheme:dark){
+    .tile{background:#3a2c37;color:#8a7480}
+    .tag.plan{background:#25313f;color:#8fb4e6} .tag.done{background:#20362a;color:#7fce9d}
+    .cbox{border-color:var(--teal)} .stars .off{color:#4a3a42}
+  }
+  :root[data-theme="dark"] .tile{background:#3a2c37;color:#8a7480}
+  :root[data-theme="dark"] .tag.plan{background:#25313f;color:#8fb4e6}
+  :root[data-theme="dark"] .tag.done{background:#20362a;color:#7fce9d}
+  :root[data-theme="dark"] .stars .off{color:#4a3a42}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="brand">
+    <img class="mark" src="icon-192.png" alt="おしどり旅行">
+    <div>
+      <div class="ttl">おしどり旅行</div>
+      <div class="sub" id="hdrsub">ふたりの47都道府県、制覇の記録</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="view"></main>
+
+<button class="fab" id="fab" onclick="fabAction()">＋</button>
+
+<nav class="tabs" id="nav"></nav>
+
+<div id="modalRoot"></div>
+
+<script>
+/* ============ おしどり旅行 v1  —  single-file PWA / localStorage ============ */
+const KEY='oshidori_travel_v1';
+const uid=()=> (self.crypto&&crypto.randomUUID)?crypto.randomUUID():'id-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+
+/* ---- 47都道府県（タイル地図の座標つき） ---- */
+const PREFS=[
+ ['01','北海道','北海道',12,0],
+ ['02','青森','東北',11,2],['03','岩手','東北',11,3],['05','秋田','東北',10,3],
+ ['06','山形','東北',10,4],['04','宮城','東北',11,4],['07','福島','東北',11,5],
+ ['08','茨城','関東',12,6],['09','栃木','関東',11,6],['10','群馬','関東',10,6],
+ ['11','埼玉','関東',11,7],['13','東京','関東',11,8],['12','千葉','関東',12,7],['14','神奈川','関東',11,9],
+ ['15','新潟','中部',10,5],['16','富山','中部',9,6],['17','石川','中部',8,6],['18','福井','中部',8,7],
+ ['20','長野','中部',10,7],['19','山梨','中部',10,8],['21','岐阜','中部',9,7],
+ ['22','静岡','中部',10,9],['23','愛知','中部',9,9],
+ ['25','滋賀','近畿',8,8],['26','京都','近畿',7,7],['24','三重','近畿',8,9],['29','奈良','近畿',7,9],
+ ['27','大阪','近畿',7,8],['28','兵庫','近畿',6,8],['30','和歌山','近畿',7,10],
+ ['31','鳥取','中国',5,7],['32','島根','中国',4,7],['33','岡山','中国',5,8],['34','広島','中国',4,8],['35','山口','中国',3,8],
+ ['37','香川','四国',5,9],['36','徳島','四国',5,10],['38','愛媛','四国',4,9],['39','高知','四国',4,10],
+ ['40','福岡','九州',2,8],['41','佐賀','九州',1,8],['42','長崎','九州',0,9],['44','大分','九州',2,9],
+ ['43','熊本','九州',1,9],['45','宮崎','九州',2,10],['46','鹿児島','九州',1,10],['47','沖縄','沖縄',0,11]
+].map(p=>({code:p[0],name:p[1],region:p[2],col:p[3],row:p[4]}));
+const prefByCode=Object.fromEntries(PREFS.map(p=>[p.code,p]));
+const REGIONS=['北海道','東北','関東','中部','近畿','中国','四国','九州','沖縄'];
+const LV_LABEL={1:'通過',2:'日帰り',3:'泊まった'};
+
+/* ---- 永続化 ---- */
+function blank(){return {version:1,trips:[],wishlist:[],memos:[],created:new Date().toISOString()};}
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return blank();
+    // migrate placeholder（キー固定・将来ここで版up）
+    if(!d.version)d.version=1; if(!d.wishlist)d.wishlist=[]; if(!d.memos)d.memos=[]; if(!d.trips)d.trips=[];
+    return d;
+  }catch(e){return blank();}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
+let DB=load();
+
+/* ---- 制覇レベル計算（都道府県ごと） ---- */
+function prefLevels(){
+  const m={}; // code -> {level, visits, trips:[]}
+  DB.trips.forEach(t=>{
+    (t.prefs||[]).forEach(pr=>{
+      const c=pr.code, lv=pr.level||1;
+      if(!m[c])m[c]={level:0,visits:0,trips:[]};
+      m[c].level=Math.max(m[c].level,lv);
+      m[c].visits++; m[c].trips.push(t);
+    });
+  });
+  // リピート（2回以上）はレベル4扱いに引き上げ
+  Object.values(m).forEach(o=>{if(o.visits>=2)o.level=4;});
+  return m;
+}
+function conqueredCount(){return Object.keys(prefLevels()).length;}
+
+/* ---- 全スポット横断 ---- */
+function allSpots(){
+  const out=[];
+  DB.trips.forEach(t=>(t.spots||[]).forEach(s=>out.push({...s,trip:t})));
+  return out;
+}
+function fmtDate(d){if(!d)return '';const x=new Date(d+'T00:00');return (x.getMonth()+1)+'/'+x.getDate();}
+function fmtYmd(d){if(!d)return '';const x=new Date(d+'T00:00');return x.getFullYear()+'年'+(x.getMonth()+1)+'月'+x.getDate()+'日';}
+function daysUntil(d){const t=new Date();t.setHours(0,0,0,0);const x=new Date(d+'T00:00');return Math.round((x-t)/86400000);}
+function yen(n){return '¥'+(n||0).toLocaleString('ja-JP');}
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ================= ルーティング ================= */
+let TAB='home';
+const TABS=[
+ ['home','🏠','ホーム'],['map','🗾','マップ'],['trips','🧳','旅'],
+ ['rank','⭐','ランキング'],['memos','💭','つぶやき']
+];
+function go(t){TAB=t;render();window.scrollTo(0,0);}
+function renderNav(){
+  document.getElementById('nav').innerHTML=TABS.map(([id,ic,lb])=>
+    `<button class="${TAB===id?'act':''}" onclick="go('${id}')"><span class="ic">${ic}</span>${lb}</button>`).join('');
+}
+
+/* ================= 画面 ================= */
+function render(){
+  renderNav();
+  const v=document.getElementById('view');
+  if(TAB==='home')v.innerHTML=viewHome();
+  else if(TAB==='map')v.innerHTML=viewMap();
+  else if(TAB==='trips')v.innerHTML=viewTrips();
+  else if(TAB==='rank')v.innerHTML=viewRank();
+  else if(TAB==='memos')v.innerHTML=viewMemos();
+  document.getElementById('fab').style.display=(TAB==='map'||TAB==='rank')?'none':'block';
+}
+
+/* ---------- ホーム ---------- */
+function viewHome(){
+  const conq=conqueredCount();
+  const pct=Math.round(conq/47*100);
+  // 次の旅（未来のplan/doneでstartが今日以降の最も近いもの）
+  const upcoming=DB.trips.filter(t=>t.startDate&&daysUntil(t.startDate)>=0).sort((a,b)=>a.startDate.localeCompare(b.startDate))[0];
+  let cd='';
+  if(upcoming){
+    const d=daysUntil(upcoming.startDate);
+    cd=`<div class="countdown">
+      <div class="lbl">${d===0?'いよいよ本日出発！':'つぎの旅まで'}</div>
+      <div class="big">${d===0?'🎉':'あと '+d}</div>
+      <div class="lbl">🧳 ${esc(upcoming.title)}（${fmtDate(upcoming.startDate)}〜）</div>
+    </div>`;
+  }else{
+    cd=`<div class="card" style="text-align:center">
+      <div style="font-size:34px">🗺️</div>
+      <div style="font-weight:800;margin:4px 0">つぎの旅を計画しよう</div>
+      <div class="muted">出発日を決めると、カウントダウンが始まります</div>
+      <button class="btn primary sm" style="margin-top:10px" onclick="openTrip()">＋ 旅を計画する</button>
+    </div>`;
+  }
+  const totalDays=DB.trips.filter(t=>t.startDate&&t.endDate).reduce((a,t)=>a+Math.max(1,daysUntil(t.endDate)-daysUntil(t.startDate)+1),0);
+  const doneTrips=DB.trips.filter(t=>t.status==='done').length;
+  // 次の目標サジェスト
+  const lv=prefLevels();
+  const remainByRegion={};
+  REGIONS.forEach(r=>{const inR=PREFS.filter(p=>p.region===r);const got=inR.filter(p=>lv[p.code]).length;if(got<inR.length)remainByRegion[r]={got,total:inR.length,rest:inR.length-got};});
+  let nextGoal='';
+  const nearComplete=Object.entries(remainByRegion).filter(([,o])=>o.rest<=2).sort((a,b)=>a[1].rest-b[1].rest)[0];
+  if(nearComplete){
+    nextGoal=`<div class="card" style="background:linear-gradient(160deg,#fff,#fff2ea)">
+      <div style="font-weight:800">🎯 つぎの目標はここ！</div>
+      <div class="muted" style="margin-top:4px"><b style="color:var(--coral-d)">${nearComplete[0]}地方</b>は ${nearComplete[1].got}/${nearComplete[1].total}。あと ${nearComplete[1].rest}県で地方コンプリート🎊</div>
+    </div>`;
+  }
+
+  return cd+`
+  <div class="card">
+    <div class="row"><div class="grow"><b>🗾 制覇のあゆみ</b></div><a class="link" onclick="go('map')">地図を見る →</a></div>
+    <div class="row" style="margin-top:6px"><div style="font-size:30px;font-weight:900;color:var(--teal-d)">${conq}</div><div class="muted">／ 47県　（${pct}%）</div></div>
+    <div class="gauge"><span style="width:${pct}%"></span></div>
+    <div class="muted" style="margin-top:6px">${conq===47?'🎊 全国制覇達成！おめでとう！':'のこり '+(47-conq)+'県。ふたりで塗りつぶそう'}</div>
+  </div>
+  ${nextGoal}
+  <h2 class="sec">✨ ふたりの旅の実績</h2>
+  <div class="stats">
+    <div class="stat"><b>${DB.trips.length}</b><span>旅の回数</span></div>
+    <div class="stat"><b>${totalDays}</b><span>のべ旅日数</span></div>
+    <div class="stat"><b>${allSpots().length}</b><span>訪れた場所</span></div>
+  </div>
+  <h2 class="sec">📮 未来へのメモ・申し送り</h2>
+  ${homeNotes()}
+  `;
+}
+function homeNotes(){
+  const notes=DB.memos.filter(m=>m.type==='note'||m.type==='learn').slice(-3).reverse();
+  DB.trips.forEach(t=>(t.memos||[]).filter(m=>m.type==='note').forEach(m=>{}));
+  if(notes.length===0)return `<div class="card muted">💭 つぶやきタブに「学び」や「申し送り」を残すと、ここに出てきて次の旅で役立ちます。</div>`;
+  return notes.map(m=>memoCard(m,false)).join('');
+}
+
+/* ---------- 制覇マップ ---------- */
+function viewMap(){
+  const lv=prefLevels();
+  const tiles=PREFS.map(p=>{
+    const o=lv[p.code];const l=o?o.level:0;
+    const star=l===4?'<span class="star">👑</span>':'';
+    return `<div class="tile lv${l}" style="grid-column:${p.col+1};grid-row:${p.row+1}" onclick="prefInfo('${p.code}')">${p.name.replace(/[都道府県]$/,'')}${star}</div>`;
+  }).join('');
+  const conq=conqueredCount();const pct=Math.round(conq/47*100);
+  const regionRows=REGIONS.map(r=>{
+    const inR=PREFS.filter(p=>p.region===r);const got=inR.filter(p=>lv[p.code]).length;
+    const done=got===inR.length;
+    return `<span class="chip ${done?'on':''}">${r} ${got}/${inR.length}${done?' 🎊':''}</span>`;
+  }).join('');
+  return `
+  <div class="card">
+    <div class="row"><div class="grow"><b>${conq} / 47 県 制覇</b> <span class="muted">（${pct}%）</span></div></div>
+    <div class="gauge"><span style="width:${pct}%"></span></div>
+    <div class="mapgrid">${tiles}</div>
+    <div class="legend">
+      <span><i style="background:#efe6df"></i>未踏</span>
+      <span><i style="background:#d5f0ea"></i>通過</span>
+      <span><i style="background:#8fd9cf"></i>日帰り</span>
+      <span><i style="background:#2fb6a8"></i>泊まった</span>
+      <span><i style="background:#1f8f83;box-shadow:inset 0 0 0 2px var(--gold)"></i>👑リピート</span>
+    </div>
+  </div>
+  <h2 class="sec">🏯 地方コンプリート</h2>
+  <div class="card">${regionRows}</div>
+  <div class="muted" style="text-align:center;margin:14px 2px 4px">タイルをタップすると、その県の思い出が見られます</div>
+  `;
+}
+function prefInfo(code){
+  const p=prefByCode[code];const lv=prefLevels()[code];
+  const trips=lv?lv.trips:[];
+  const spots=allSpots().filter(s=>s.pref===code);
+  let body;
+  if(!lv){
+    body=`<div class="empty"><span class="e">🌱</span>まだ未踏の地。<br>ここへの旅を計画してみよう！</div>
+    <button class="btn primary block" onclick="closeModal();openTrip(null,'${code}')">＋ ${p.name}への旅を計画</button>`;
+  }else{
+    body=`<div class="muted">制覇レベル：<b style="color:var(--teal-d)">${lv.level===4?'👑 リピート':LV_LABEL[lv.level]}</b>（${lv.visits}回）</div>
+    <h2 class="sec" style="margin-top:14px">🧳 この県を訪れた旅</h2>
+    ${trips.map(t=>`<div class="listitem"><div class="grow"><b>${esc(t.title)}</b><div class="muted">${fmtDate(t.startDate)}${t.endDate?'〜'+fmtDate(t.endDate):''}</div></div><a class="link" onclick="closeModal();openTripDetail('${t.id}')">開く →</a></div>`).join('')}
+    ${spots.length?'<h2 class="sec">⭐ この県のマイ評価</h2>'+spots.map(s=>spotRow(s)).join(''):''}`;
+  }
+  showModal(`${p.name}（${p.region}）`,body);
+}
+
+/* ---------- 旅 一覧 ---------- */
+function viewTrips(){
+  if(DB.trips.length===0)return `<div class="empty" style="margin-top:40px"><span class="e">🧳</span>まだ旅がありません。<br>右下の＋から最初の旅を作ろう！</div>`;
+  const plan=DB.trips.filter(t=>t.status!=='done').sort((a,b)=>(a.startDate||'9').localeCompare(b.startDate||'9'));
+  const done=DB.trips.filter(t=>t.status==='done').sort((a,b)=>(b.startDate||'').localeCompare(a.startDate||''));
+  const card=t=>{
+    const prefs=(t.prefs||[]).map(pr=>prefByCode[pr.code]?.name.replace(/[都道府県]$/,'')).filter(Boolean);
+    const bd=tripBudget(t);
+    return `<div class="card" onclick="openTripDetail('${t.id}')" style="cursor:pointer">
+      <div class="row"><span class="tag ${t.status==='done'?'done':'plan'}">${t.status==='done'?'旅の記録':'計画中'}</span>
+        <div class="grow"></div><span class="muted">${t.startDate?fmtDate(t.startDate)+(t.endDate?'〜'+fmtDate(t.endDate):''):'日程未定'}</span></div>
+      <div style="font-weight:800;font-size:16px;margin:6px 0 2px">${esc(t.title||'（無題の旅）')}</div>
+      <div>${prefs.map(n=>`<span class="chip">🗾 ${n}</span>`).join('')||'<span class="muted">行き先未設定</span>'}</div>
+      <div class="row muted" style="margin-top:8px;font-size:12px">
+        <span>✅ ${(t.checklist||[]).filter(c=>c.done).length}/${(t.checklist||[]).length}</span>
+        <span>💰 ${yen(bd.actual)}/${yen(bd.planned)}</span>
+        <span>⭐ ${(t.spots||[]).length}</span>
+      </div>
+    </div>`;
+  };
+  return `${plan.length?'<h2 class="sec">🗓️ これからの旅</h2>'+plan.map(card).join(''):''}
+          ${done.length?'<h2 class="sec">📖 旅の記録</h2>'+done.map(card).join(''):''}`;
+}
+
+/* ---------- 旅 詳細 ---------- */
+let CUR=null;
+function openTripDetail(id){CUR=id;showModal('',tripDetail(id),true);}
+function tripBudget(t){
+  const items=t.budget?.items||[];
+  return {planned:items.reduce((a,i)=>a+(+i.planned||0),0),actual:items.reduce((a,i)=>a+(+i.actual||0),0)};
+}
+function tripDetail(id){
+  const t=DB.trips.find(x=>x.id===id);if(!t)return '';
+  const prefs=(t.prefs||[]).map(pr=>{const p=prefByCode[pr.code];return `<span class="chip">🗾 ${p?.name.replace(/[都道府県]$/,'')}・${LV_LABEL[pr.level||1]}</span>`;}).join('')||'<span class="muted">未設定</span>';
+  const bd=tripBudget(t);const bpct=bd.planned?Math.min(100,Math.round(bd.actual/bd.planned*100)):0;const over=bd.actual>bd.planned&&bd.planned>0;
+  // itinerary grouped by day
+  const it=(t.itinerary||[]).slice().sort((a,b)=>(a.day-b.day)||(a.time||'').localeCompare(b.time||''));
+  const days=[...new Set(it.map(i=>i.day))];
+  const itHtml=days.length?days.map(d=>`<div style="margin-top:8px"><b>Day ${d}</b>${it.filter(i=>i.day===d).map(i=>`<div class="listitem"><span class="muted" style="width:44px">${esc(i.time||'')}</span><div class="grow"><b>${esc(i.title)}</b>${i.note?'<div class="muted">'+esc(i.note)+'</div>':''}</div><button class="x" onclick="delItin('${t.id}','${i.id}')">×</button></div>`).join('')}</div>`).join(''):'<div class="muted">まだ予定がありません</div>';
+  const checks=(t.checklist||[]).map(c=>`<div class="check ${c.done?'on':''}"><div class="cbox ${c.done?'on':''}" onclick="toggleCheck('${t.id}','${c.id}')">${c.done?'✓':''}</div><span class="t grow">${esc(c.text)}</span><button class="x" onclick="delCheck('${t.id}','${c.id}')">×</button></div>`).join('')||'<div class="muted">チェック項目がありません</div>';
+  const bItems=(t.budget?.items||[]).map(i=>`<div class="listitem"><div class="grow"><b>${esc(i.label)}</b> <span class="muted">${esc(i.category||'')}</span><div class="muted">予算 ${yen(i.planned)} / 実際 ${yen(i.actual)}</div></div><button class="x" onclick="delBudget('${t.id}','${i.id}')">×</button></div>`).join('')||'<div class="muted">項目がありません</div>';
+  const spots=(t.spots||[]).map(s=>spotRow(s,t.id)).join('')||'<div class="muted">まだ評価した場所がありません</div>';
+  const memos=(t.memos||[]).slice().reverse().map(m=>memoCard(m,false,t.id)).join('')||'<div class="muted">この旅のつぶやきはまだありません</div>';
+
+  return `
+  <div class="row"><button class="x" onclick="closeModal()">✕</button><div class="grow"></div>
+    <button class="btn ghost sm" onclick="openTrip('${t.id}')">✏️ 編集</button>
+    ${t.status!=='done'?`<button class="btn teal sm" onclick="finishTrip('${t.id}')">📖 記録にする</button>`:''}</div>
+  <h3 style="margin-top:6px">${esc(t.title||'（無題の旅）')}</h3>
+  <div class="muted">${t.startDate?fmtYmd(t.startDate):'日程未定'}${t.endDate?' 〜 '+fmtYmd(t.endDate):''}　<span class="tag ${t.status==='done'?'done':'plan'}">${t.status==='done'?'記録':'計画中'}</span></div>
+  <div style="margin-top:8px">${prefs}</div>
+
+  <h2 class="sec">📖 しおり（行程）<div class="grow"></div><button class="btn ghost sm" onclick="addItin('${t.id}')">＋予定</button></h2>
+  <div class="card">${itHtml}</div>
+
+  <h2 class="sec">✅ 準備チェックリスト<div class="grow"></div><button class="btn ghost sm" onclick="addCheck('${t.id}')">＋</button></h2>
+  <div class="card">
+    <div class="row" style="margin-bottom:6px"><button class="btn ghost sm" onclick="loadTemplate('${t.id}')">📋 定番テンプレを入れる</button></div>
+    ${checks}
+  </div>
+
+  <h2 class="sec">💰 旅の予算<div class="grow"></div><button class="btn ghost sm" onclick="addBudget('${t.id}')">＋</button></h2>
+  <div class="card">
+    <div class="row"><div class="grow"><b>${yen(bd.actual)}</b> <span class="muted">/ 予算 ${yen(bd.planned)}</span></div>
+      <div style="text-align:right"><b style="color:${over?'#e0674f':'var(--teal-d)'}">${over?'超過 '+yen(bd.actual-bd.planned):'残り '+yen(bd.planned-bd.actual)}</b></div></div>
+    <div class="budgetbar"><span style="width:${bpct}%;background:${over?'#e0674f':'linear-gradient(90deg,var(--teal),var(--coral))'}"></span></div>
+    <div style="margin-top:8px">${bItems}</div>
+  </div>
+
+  <h2 class="sec">⭐ 訪れた場所の評価<div class="grow"></div><button class="btn ghost sm" onclick="addSpot('${t.id}')">＋</button></h2>
+  <div class="card">${spots}</div>
+
+  <h2 class="sec">💭 この旅のつぶやき・学び<div class="grow"></div><button class="btn ghost sm" onclick="addMemo('${t.id}')">＋</button></h2>
+  ${memos}
+
+  <button class="del" style="margin:20px 0;display:block" onclick="delTrip('${t.id}')">🗑 この旅を削除</button>
+  `;
+}
+function spotRow(s,tripId){
+  const stars=starHtml(s.rating);
+  const rev=s.revenge||s.rating<=2;
+  return `<div class="listitem">
+    <div class="grow"><b>${esc(s.name)}</b> ${rev?'<span class="pill" style="background:#ffe1d6;color:#e0674f">🔥 リベンジ</span>':''}
+      <div class="stars">${stars}</div>
+      ${s.comment?'<div class="muted">'+esc(s.comment)+'</div>':''}
+      ${rev&&s.revengeReason?'<div class="muted">😢 '+esc(s.revengeReason)+'</div>':''}</div>
+    ${tripId?`<button class="x" onclick="editSpot('${tripId}','${s.id}')">✏️</button>`:''}
+  </div>`;
+}
+function starHtml(n){let h='';for(let i=1;i<=5;i++)h+=i<=n?'★':'<span class="off">★</span>';return h;}
+
+/* ---------- ランキング ---------- */
+function viewRank(){
+  const spots=allSpots().filter(s=>s.rating>0);
+  const ranked=spots.slice().sort((a,b)=>b.rating-a.rating||(b.trip.startDate||'').localeCompare(a.trip.startDate||''));
+  const revenge=allSpots().filter(s=>s.revenge||s.rating<=2&&s.rating>0);
+  const medal=['🥇','🥈','🥉'];
+  let best=ranked.length?ranked.map((s,i)=>`<div class="listitem">
+     <div style="width:26px;font-weight:900;color:var(--coral-d)">${medal[i]||(i+1)}</div>
+     <div class="grow"><b>${esc(s.name)}</b> <span class="muted">${prefByCode[s.pref]?.name.replace(/[都道府県]$/,'')||''}</span>
+       <div class="stars">${starHtml(s.rating)}</div>${s.comment?'<div class="muted">'+esc(s.comment)+'</div>':''}</div>
+   </div>`).join(''):`<div class="empty"><span class="e">⭐</span>旅の中で場所を評価すると<br>ここにベストが並びます</div>`;
+
+  let rev=revenge.length?revenge.map(s=>`<div class="listitem">
+     <div class="grow"><b>${esc(s.name)}</b> <span class="muted">${prefByCode[s.pref]?.name.replace(/[都道府県]$/,'')||''}</span>
+       <div class="stars">${starHtml(s.rating)}</div>
+       ${s.revengeReason?'<div class="muted">😢 '+esc(s.revengeReason)+'</div>':''}</div>
+     <button class="btn ghost sm" onclick="toWishFromSpot('${s.trip.id}','${s.id}')">行きたいに追加</button>
+   </div>`).join(''):`<div class="muted">低評価やリベンジ指定の場所はまだありません。悔しかった所を残しておくと、次の作戦になります🔥</div>`;
+
+  const wl=DB.wishlist.map(w=>`<div class="check"><span class="grow">📍 ${esc(w.text)} ${w.pref?'<span class="muted">('+prefByCode[w.pref]?.name+')</span>':''}${w.fromRevenge?' 🔥':''}</span><button class="x" onclick="delWish('${w.id}')">×</button></div>`).join('')||'<div class="muted">まだありません</div>';
+
+  return `
+  <h2 class="sec">🏆 マイ・ベスト旅先</h2>
+  <div class="card">${best}</div>
+  <h2 class="sec">🔥 リベンジしたい場所</h2>
+  <div class="card">${rev}</div>
+  <h2 class="sec">📍 行きたいリスト（旅の種）<div class="grow"></div><button class="btn ghost sm" onclick="addWish()">＋</button></h2>
+  <div class="card">${wl}</div>
+  `;
+}
+
+/* ---------- つぶやき ---------- */
+let MEMO_FILTER='all';
+function viewMemos(){
+  let all=DB.memos.map(m=>({...m,tripTitle:null}));
+  DB.trips.forEach(t=>(t.memos||[]).forEach(m=>all.push({...m,tripId:t.id,tripTitle:t.title})));
+  all.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(MEMO_FILTER!=='all')all=all.filter(m=>m.type===MEMO_FILTER);
+  const seg=[['all','すべて'],['tsubuyaki','💭つぶやき'],['learn','💡学び'],['note','📮申し送り']];
+  const body=all.length?all.map(m=>memoCard(m,true)).join(''):`<div class="empty"><span class="e">💭</span>旅の気づきや、次の旅への申し送りを<br>気軽に残そう</div>`;
+  return `
+  <div class="segwrap">${seg.map(([k,l])=>`<button class="${MEMO_FILTER===k?'on':''}" onclick="MEMO_FILTER='${k}';render()">${l}</button>`).join('')}</div>
+  <div class="muted" style="margin:4px 2px">💡学び・📮申し送りは、次の旅で役立つメモ。ホームにも出てきます。</div>
+  ${body}`;
+}
+function memoCard(m,showTrip,tripId){
+  const cls=m.type==='learn'?'learn':m.type==='note'?'note':'';
+  const lbl=m.type==='learn'?'💡 学び':m.type==='note'?'📮 未来への申し送り':'💭 つぶやき';
+  return `<div class="memo ${cls}">
+    <div class="row"><div class="mt grow" style="color:${m.type==='learn'?'#c99400':m.type==='note'?'var(--teal-d)':'var(--coral-d)'}">${lbl}</div>
+    <span class="muted" style="font-size:11px">${m.date?fmtDate(m.date):''}</span></div>
+    <div>${esc(m.text)}</div>
+    ${showTrip&&m.tripTitle?'<div class="muted" style="margin-top:4px">🧳 '+esc(m.tripTitle)+'</div>':''}
+  </div>`;
+}
+
+/* ================= 追加・編集（モーダル） ================= */
+function showModal(title,body,raw){
+  document.getElementById('modalRoot').innerHTML=
+    `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">
+      ${raw?'':`<div class="row"><h3 class="grow">${esc(title)}</h3><button class="x" onclick="closeModal()">✕</button></div>`}
+      ${body}</div></div>`;
+}
+function closeModal(){document.getElementById('modalRoot').innerHTML='';}
+function val(id){return document.getElementById(id).value.trim();}
+function fabAction(){
+  if(TAB==='trips'||TAB==='home')openTrip();
+  else if(TAB==='memos')addMemo();
+  else openTrip();
+}
+
+/* ---- 旅 追加/編集 ---- */
+function openTrip(id,presetPref){
+  const t=id?DB.trips.find(x=>x.id===id):null;
+  const sel=new Set((t?.prefs||[]).map(p=>p.code));
+  const lvMap=Object.fromEntries((t?.prefs||[]).map(p=>[p.code,p.level||3]));
+  if(presetPref){sel.add(presetPref);lvMap[presetPref]=3;}
+  window._prefSel=sel;window._lvMap=lvMap;
+  const prefChips=REGIONS.map(r=>`<div style="margin:6px 0 2px;font-size:11px;color:var(--sub);font-weight:800">${r}</div>`+
+    PREFS.filter(p=>p.region===r).map(p=>`<span class="chip ${sel.has(p.code)?'on':''}" id="pc_${p.code}" onclick="togglePref('${p.code}')">${p.name.replace(/[都道府県]$/,'')}</span>`).join('')).join('');
+  showModal(id?'旅を編集':'旅を計画',`
+    <label class="fld">旅の名前</label>
+    <input id="t_title" value="${esc(t?.title||'')}" placeholder="例）夏の北陸ぐるり旅">
+    <div class="row">
+      <div class="grow"><label class="fld">出発日</label><input id="t_start" type="date" value="${t?.startDate||''}"></div>
+      <div class="grow"><label class="fld">帰る日</label><input id="t_end" type="date" value="${t?.endDate||''}"></div>
+    </div>
+    <label class="fld">行き先の県（タップで選ぶ／もう一度タップでレベル切替）</label>
+    <div class="muted" style="font-size:11px;margin-bottom:2px">選んだ県は地図が塗られます。青=通過 / 濃=日帰り / 最濃=泊まった</div>
+    <div id="prefpick">${prefChips}</div>
+    <button class="btn primary block" style="margin-top:16px" onclick="saveTrip('${id||''}')">保存する</button>
+    ${id?'':'<div class="muted" style="text-align:center;margin-top:8px;font-size:12px">保存後、しおり・予算・チェックを追加できます</div>'}
+  `);
+}
+function togglePref(code){
+  const sel=window._prefSel,lv=window._lvMap;
+  if(!sel.has(code)){sel.add(code);lv[code]=3;} // 初回=泊まった
+  else{ // 3→2→1→解除
+    if(lv[code]===3)lv[code]=2;else if(lv[code]===2)lv[code]=1;else{sel.delete(code);delete lv[code];}
+  }
+  const el=document.getElementById('pc_'+code);
+  const p=prefByCode[code];const base=p.name.replace(/[都道府県]$/,'');
+  if(sel.has(code)){el.className='chip on';el.textContent=base+'・'+LV_LABEL[lv[code]];}
+  else{el.className='chip';el.textContent=base;}
+}
+function saveTrip(id){
+  const prefs=[...window._prefSel].map(c=>({code:c,level:window._lvMap[c]||3}));
+  const data={title:val('t_title'),startDate:val('t_start'),endDate:val('t_end'),prefs};
+  if(!data.title){alert('旅の名前を入れてね');return;}
+  if(id){Object.assign(DB.trips.find(x=>x.id===id),data);}
+  else{DB.trips.push({id:uid(),status:'plan',itinerary:[],checklist:[],budget:{items:[]},spots:[],memos:[],...data});}
+  save();closeModal();
+  if(id&&CUR===id){openTripDetail(id);}else render();
+}
+function finishTrip(id){const t=DB.trips.find(x=>x.id===id);t.status='done';save();openTripDetail(id);}
+function delTrip(id){if(!confirm('この旅を削除しますか？（もとに戻せません）'))return;DB.trips=DB.trips.filter(x=>x.id!==id);save();closeModal();go('trips');}
+
+/* ---- しおり ---- */
+function addItin(tid){
+  showModal('予定を追加',`
+   <div class="row"><div style="width:90px"><label class="fld">何日目</label><input id="i_day" type="number" min="1" value="1"></div>
+     <div class="grow"><label class="fld">時間</label><input id="i_time" type="time"></div></div>
+   <label class="fld">予定</label><input id="i_title" placeholder="例）兼六園を散歩">
+   <label class="fld">メモ（任意）</label><textarea id="i_note" placeholder="集合場所・予約番号など"></textarea>
+   <button class="btn primary block" style="margin-top:14px" onclick="saveItin('${tid}')">追加</button>`);
+}
+function saveItin(tid){const t=DB.trips.find(x=>x.id===tid);if(!val('i_title')){alert('予定を入れてね');return;}
+  t.itinerary.push({id:uid(),day:+val('i_day')||1,time:val('i_time'),title:val('i_title'),note:val('i_note')});
+  save();closeModal();openTripDetail(tid);}
+function delItin(tid,id){const t=DB.trips.find(x=>x.id===tid);t.itinerary=t.itinerary.filter(x=>x.id!==id);save();openTripDetail(tid);}
+
+/* ---- チェックリスト ---- */
+const TEMPLATE=['健康保険証・お薬','充電器・モバイルバッテリー','着替え（泊数ぶん）','歯ブラシ・洗面用具','化粧品・スキンケア','現金・カード','切符・予約票','カメラ','折りたたみ傘','常備薬・絆創膏','エコバッグ','ガイドブック／行きたい店メモ'];
+function addCheck(tid){
+  showModal('チェック項目を追加',`<label class="fld">持ち物・気をつけること</label>
+   <input id="c_text" placeholder="例）日焼け止め">
+   <button class="btn primary block" style="margin-top:14px" onclick="saveCheck('${tid}')">追加</button>`);
+}
+function saveCheck(tid){const t=DB.trips.find(x=>x.id===tid);if(!val('c_text'))return;
+  t.checklist.push({id:uid(),text:val('c_text'),done:false});save();closeModal();openTripDetail(tid);}
+function loadTemplate(tid){const t=DB.trips.find(x=>x.id===tid);
+  if(!confirm('定番の持ち物リストを追加しますか？'))return;
+  TEMPLATE.forEach(x=>{if(!t.checklist.some(c=>c.text===x))t.checklist.push({id:uid(),text:x,done:false});});
+  save();openTripDetail(tid);}
+function toggleCheck(tid,id){const t=DB.trips.find(x=>x.id===tid);const c=t.checklist.find(x=>x.id===id);c.done=!c.done;save();openTripDetail(tid);}
+function delCheck(tid,id){const t=DB.trips.find(x=>x.id===tid);t.checklist=t.checklist.filter(x=>x.id!==id);save();openTripDetail(tid);}
+
+/* ---- 予算 ---- */
+function addBudget(tid){
+  showModal('予算項目を追加',`
+   <label class="fld">項目名</label><input id="b_label" placeholder="例）金沢のホテル">
+   <label class="fld">カテゴリ</label>
+   <select id="b_cat"><option>🚄 交通</option><option>🏨 宿泊</option><option>🍽 食事</option><option>🎁 おみやげ</option><option>🎡 レジャー</option><option>その他</option></select>
+   <div class="row"><div class="grow"><label class="fld">予算</label><input id="b_plan" type="number" inputmode="numeric" placeholder="0"></div>
+     <div class="grow"><label class="fld">実際に使った</label><input id="b_act" type="number" inputmode="numeric" placeholder="0"></div></div>
+   <button class="btn primary block" style="margin-top:14px" onclick="saveBudget('${tid}')">追加</button>`);
+}
+function saveBudget(tid){const t=DB.trips.find(x=>x.id===tid);if(!val('b_label')){alert('項目名を入れてね');return;}
+  if(!t.budget)t.budget={items:[]};
+  t.budget.items.push({id:uid(),label:val('b_label'),category:val('b_cat'),planned:+val('b_plan')||0,actual:+val('b_act')||0});
+  save();closeModal();openTripDetail(tid);}
+function delBudget(tid,id){const t=DB.trips.find(x=>x.id===tid);t.budget.items=t.budget.items.filter(x=>x.id!==id);save();openTripDetail(tid);}
+
+/* ---- スポット評価 ---- */
+function addSpot(tid,id){
+  const t=DB.trips.find(x=>x.id===tid);const s=id?t.spots.find(x=>x.id===id):null;
+  window._rating=s?s.rating:0;
+  const prefOpts=(t.prefs||[]).map(pr=>{const p=prefByCode[pr.code];return `<option value="${p.code}" ${s?.pref===p.code?'selected':''}>${p.name}</option>`;}).join('');
+  showModal(id?'評価を編集':'場所を評価',`
+   <label class="fld">場所の名前</label><input id="s_name" value="${esc(s?.name||'')}" placeholder="例）ひがし茶屋街">
+   ${prefOpts?`<label class="fld">どの県？</label><select id="s_pref">${prefOpts}</select>`:'<input type="hidden" id="s_pref" value="">'}
+   <label class="fld">満足度</label>
+   <div id="starpick" style="font-size:34px;color:var(--gold);letter-spacing:4px;cursor:pointer">${[1,2,3,4,5].map(i=>`<span onclick="setRating(${i})">${i<=(s?.rating||0)?'★':'<span style=color:#e8dcd3>★</span>'}</span>`).join('')}</div>
+   <label class="fld">ひとこと（任意）</label><textarea id="s_comment" placeholder="よかった点・思い出">${esc(s?.comment||'')}</textarea>
+   <label class="fld"><input type="checkbox" id="s_rev" ${s?.revenge?'checked':''} style="width:auto;vertical-align:-2px"> 🔥 リベンジしたい（低評価は自動でリベンジ候補に）</label>
+   <input id="s_revreason" value="${esc(s?.revengeReason||'')}" placeholder="悔しかった理由：雨だった / 時間切れ / お店が休み…">
+   <button class="btn primary block" style="margin-top:16px" onclick="saveSpot('${tid}','${id||''}')">保存</button>
+   ${id?`<button class="del" style="margin:14px auto 0;display:block" onclick="delSpot('${tid}','${id}')">🗑 削除</button>`:''}`);
+}
+function editSpot(tid,id){addSpot(tid,id);}
+function setRating(n){window._rating=n;
+  document.getElementById('starpick').innerHTML=[1,2,3,4,5].map(i=>`<span onclick="setRating(${i})">${i<=n?'★':'<span style=color:#e8dcd3>★</span>'}</span>`).join('');}
+function saveSpot(tid,id){const t=DB.trips.find(x=>x.id===tid);if(!val('s_name')){alert('場所名を入れてね');return;}
+  const data={name:val('s_name'),pref:val('s_pref'),rating:window._rating||0,comment:val('s_comment'),
+    revenge:document.getElementById('s_rev').checked,revengeReason:val('s_revreason')};
+  if(id){Object.assign(t.spots.find(x=>x.id===id),data);}else{t.spots.push({id:uid(),...data});}
+  save();closeModal();openTripDetail(tid);}
+function delSpot(tid,id){const t=DB.trips.find(x=>x.id===tid);t.spots=t.spots.filter(x=>x.id!==id);save();closeModal();openTripDetail(tid);}
+
+/* ---- メモ／つぶやき ---- */
+function addMemo(tid){
+  showModal('つぶやきを残す',`
+   <div class="segwrap" id="memoseg">
+     <button class="on" onclick="pickMemoType(this,'tsubuyaki')">💭 つぶやき</button>
+     <button onclick="pickMemoType(this,'learn')">💡 学び</button>
+     <button onclick="pickMemoType(this,'note')">📮 申し送り</button>
+   </div>
+   <div class="muted" style="font-size:12px;margin:2px 0 6px">💡学び・📮申し送りは次の旅で役立つメモ。ホームにも出ます。</div>
+   <textarea id="m_text" placeholder="例）真夏の京都は暑すぎた。次は朝いちで動こう" style="min-height:90px"></textarea>
+   <button class="btn primary block" style="margin-top:14px" onclick="saveMemo('${tid||''}')">残す</button>`);
+  window._memoType='tsubuyaki';
+}
+function pickMemoType(btn,type){window._memoType=type;[...btn.parentNode.children].forEach(b=>b.className='');btn.className='on';}
+function saveMemo(tid){const txt=val('m_text');if(!txt){alert('ひとこと書いてね');return;}
+  const m={id:uid(),text:txt,type:window._memoType||'tsubuyaki',date:new Date().toISOString().slice(0,10)};
+  if(tid){const t=DB.trips.find(x=>x.id===tid);(t.memos=t.memos||[]).push(m);}else{DB.memos.push(m);}
+  save();closeModal();if(tid)openTripDetail(tid);else render();}
+
+/* ---- 行きたいリスト ---- */
+function addWish(){
+  const prefOpts='<option value="">県を選ぶ（任意）</option>'+PREFS.map(p=>`<option value="${p.code}">${p.name}</option>`).join('');
+  showModal('行きたい場所を追加',`
+   <label class="fld">行きたい場所</label><input id="w_text" placeholder="例）出雲大社">
+   <label class="fld">県（任意）</label><select id="w_pref">${prefOpts}</select>
+   <button class="btn primary block" style="margin-top:14px" onclick="saveWish()">追加</button>`);
+}
+function saveWish(){if(!val('w_text'))return;DB.wishlist.push({id:uid(),text:val('w_text'),pref:val('w_pref')});save();closeModal();render();}
+function delWish(id){DB.wishlist=DB.wishlist.filter(x=>x.id!==id);save();render();}
+function toWishFromSpot(tid,sid){const t=DB.trips.find(x=>x.id===tid);const s=t.spots.find(x=>x.id===sid);
+  DB.wishlist.push({id:uid(),text:s.name+'（リベンジ）',pref:s.pref,fromRevenge:true});save();alert('行きたいリストに追加したよ🔥');render();}
+
+/* ---- init ---- */
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
