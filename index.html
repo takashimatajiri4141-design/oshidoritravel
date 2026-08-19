@@ -166,6 +166,17 @@
   .x{background:none;border:none;font-size:24px;color:var(--sub);cursor:pointer;padding:0 4px}
   .del{color:#e0674f;font-weight:700;background:none;border:none;font-size:13px;cursor:pointer;font-family:inherit}
   a.link{color:var(--teal-d);font-weight:700;text-decoration:none;font-size:13px}
+  /* まもり（v1.2）: ブラウザ表示の注意・トースト・控え一覧 */
+  .browser-warn{display:none;max-width:488px;margin:12px 16px 0;background:color-mix(in srgb, var(--gold) 16%, var(--card));color:var(--gold);border-radius:13px;padding:10px 13px;font-size:12px;font-weight:700;line-height:1.65}
+  .browser-warn.show{display:block}
+  @media (min-width:521px){.browser-warn{margin-left:auto;margin-right:auto}}
+  .toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%) translateY(-80px);z-index:90;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.2,.4,1);white-space:nowrap}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .bk-row{width:100%;border:none;background:var(--surface2);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer;font-family:inherit;color:var(--ink);text-align:left}
+  .bk-row .bk-main{flex:1;min-width:0}
+  .bk-row .bk-d{font-weight:700;font-size:14px}
+  .bk-row .bk-n{font-size:11.5px;color:var(--sub);margin-top:1px}
+  .bk-row .bk-arrow{color:var(--sub)}
   /* dark-mode tweaks for hardcoded-light chips/tiles */
   @media (prefers-color-scheme:dark){
     .tile{background:#3a2c37;color:#8a7480}
@@ -195,6 +206,8 @@
   </div>
 </header>
 
+<div class="browser-warn" id="browserWarn">⚠️ いまは<b>ブラウザ（Safari）表示</b>です。ここでのきろくは、ホーム画面の🦆アプリとは<b>別々に保存</b>されます。ふだんのきろくは、ホーム画面の「おしどり旅行」から開いてね。</div>
+
 <main class="wrap" id="view"></main>
 
 <button class="fab" id="fab" onclick="fabAction()">＋</button>
@@ -202,6 +215,8 @@
 <nav class="tabs" id="nav"></nav>
 
 <div id="modalRoot"></div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 /* ============ おしどり旅行 v1  —  single-file PWA / localStorage ============ */
@@ -442,14 +457,65 @@ const LV_LABEL={1:'通過',2:'日帰り',3:'泊まった'};
 
 /* ---- 永続化 ---- */
 function blank(){return {version:1,trips:[],wishlist:[],memos:[],created:new Date().toISOString()};}
-function load(){
-  try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return blank();
-    // migrate placeholder（キー固定・将来ここで版up）
-    if(!d.version)d.version=1; if(!d.wishlist)d.wishlist=[]; if(!d.memos)d.memos=[]; if(!d.trips)d.trips=[];
-    return d;
-  }catch(e){return blank();}
+// migrate placeholder（キー固定・将来ここで版up）
+function normalize(d){
+  if(!d||typeof d!=='object')return null;
+  if(!d.version)d.version=1; if(!d.wishlist)d.wishlist=[]; if(!d.memos)d.memos=[]; if(!d.trips)d.trips=[];
+  return d;
 }
-function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
+let _hadStored=false; // localStorageに保存データが見つかったか（自動復元の判定に使う）
+function load(){
+  try{const d=normalize(JSON.parse(localStorage.getItem(KEY)));if(!d)return blank();
+    _hadStored=true;
+    return d;
+  }catch(e){
+    // 読めなかった元データは消さずに退避（手作業で救える余地を残す）
+    try{localStorage.setItem(KEY+'_broken',localStorage.getItem(KEY)||'');}catch(e2){}
+    return blank();
+  }
+}
+
+/* ---- まもり（v1.2）: 自動バックアップと自動復元 ----
+   localStorageが（iOSの掃除・再アプリ化などで）消えたときの保険として、
+   同じiPhoneの中のIndexedDBにも控えを二重で持つ。外部への送信は一切なし。 */
+const IDB_NAME='oshidori_travel_backup',IDB_STORE='kv',SNAP_KEEP=21;
+function idbOpen(cb){
+  try{
+    const req=indexedDB.open(IDB_NAME,1);
+    req.onupgradeneeded=()=>{req.result.createObjectStore(IDB_STORE);};
+    req.onsuccess=()=>cb(req.result);
+    req.onerror=()=>cb(null);
+  }catch(e){cb(null);}
+}
+function idbPut(key,val){idbOpen(db=>{if(!db)return;try{db.transaction(IDB_STORE,'readwrite').objectStore(IDB_STORE).put(val,key);}catch(e){}});}
+function idbGet(key,cb){idbOpen(db=>{if(!db){cb(null);return;}try{const rq=db.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).get(key);rq.onsuccess=()=>cb(rq.result||null);rq.onerror=()=>cb(null);}catch(e){cb(null);}});}
+function idbKeys(cb){idbOpen(db=>{if(!db){cb([]);return;}try{const rq=db.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).getAllKeys();rq.onsuccess=()=>cb(rq.result||[]);rq.onerror=()=>cb([]);}catch(e){cb([]);}});}
+function idbDel(key){idbOpen(db=>{if(!db)return;try{db.transaction(IDB_STORE,'readwrite').objectStore(IDB_STORE).delete(key);}catch(e){}});}
+function recCount(d){return ((d&&d.trips)?d.trips.length:0)+((d&&d.wishlist)?d.wishlist.length:0)+((d&&d.memos)?d.memos.length:0);}
+function ymdToday(){const d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function backupToIdb(){
+  // 空っぽの状態は控えに書かない＝きろく入りの控えを空で上書きしない
+  // （消えた直後のsave()から控えを守る）
+  if(recCount(DB)===0)return;
+  const payload={json:JSON.stringify(DB),at:Date.now(),n:recCount(DB)};
+  idbPut('mirror',payload);              // つねに最新の控え
+  idbPut('snap-'+ymdToday(),payload);    // その日の終わりの控え（日ごとに1つ）
+}
+function pruneSnaps(){idbKeys(keys=>{const snaps=keys.filter(k=>typeof k==='string'&&k.indexOf('snap-')===0).sort();while(snaps.length>SNAP_KEEP)idbDel(snaps.shift());});}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(DB));backupToIdb();return true;}
+  catch(e){
+    backupToIdb(); // 本体が書けないときこそ、せめて控えには残す（IndexedDBは別枠で書けることがある）
+    toast('⚠️ 保存できませんでした（空き容量を確認してください）');
+    return false;
+  }
+}
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');if(!t)return;
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1800);
+}
 let DB=load();
 
 /* ---- 制覇レベル計算（都道府県ごと） ---- */
@@ -558,11 +624,18 @@ function viewHome(){
   </div>
   <h2 class="sec">📮 未来へのメモ・申し送り</h2>
   ${homeNotes()}
+  <h2 class="sec">🛟 じどうバックアップ</h2>
+  <div class="card">
+    <div class="muted">アプリが自動で、このiPhoneの中に控えを取っています（外には送りません）。まちがえて消したときは、ここから戻せます。</div>
+    <button class="btn ghost sm" style="margin-top:10px" onclick="openBackupList()">控えの一覧を見る</button>
+  </div>
   `;
 }
 function homeNotes(){
-  const notes=DB.memos.filter(m=>m.type==='note'||m.type==='learn').slice(-3).reverse();
-  DB.trips.forEach(t=>(t.memos||[]).filter(m=>m.type==='note').forEach(m=>{}));
+  let all=DB.memos.map(m=>({...m,tripTitle:null}));
+  DB.trips.forEach(t=>(t.memos||[]).forEach(m=>all.push({...m,tripId:t.id,tripTitle:t.title})));
+  const notes=all.filter(m=>m.type==='note'||m.type==='learn')
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,3);
   if(notes.length===0)return `<div class="card muted">💭 つぶやきタブに「学び」や「申し送り」を残すと、ここに出てきて次の旅で役立ちます。</div>`;
   return notes.map(m=>memoCard(m,false)).join('');
 }
@@ -930,8 +1003,75 @@ function delWish(id){DB.wishlist=DB.wishlist.filter(x=>x.id!==id);save();render(
 function toWishFromSpot(tid,sid){const t=DB.trips.find(x=>x.id===tid);const s=t.spots.find(x=>x.id===sid);
   DB.wishlist.push({id:uid(),text:s.name+'（リベンジ）',pref:s.pref,fromRevenge:true});save();alert('行きたいリストに追加しました🔥');render();}
 
+/* ---- じどうバックアップ（控え一覧・復元） ---- */
+function bkTime(ts){if(!ts)return '';const d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+' 保存';}
+function bkLabel(key){
+  if(key==='mirror')return 'いちばん新しい控え';
+  if(key==='pre-restore')return '復元する直前';
+  if(key.indexOf('snap-')===0){const p=key.slice(5).split('-');return parseInt(p[1],10)+'月'+parseInt(p[2],10)+'日 の控え';}
+  return key;
+}
+function openBackupList(){
+  idbKeys(keys=>{
+    keys=keys.filter(k=>typeof k==='string');
+    // 新しい順: mirror → 直前控え → 日付スナップ降順
+    const order={'mirror':0,'pre-restore':1};
+    keys.sort((a,b)=>{const oa=(a in order)?order[a]:2,ob=(b in order)?order[b]:2;return oa!==ob?oa-ob:(a<b?1:-1);});
+    if(!keys.length){showModal('🛟 じどうバックアップ','<div class="muted">控えはまだありません。きろくを保存すると自動で作られます。</div>');return;}
+    // 全件読み終えてから、キー順どおりに一括で描画する（コールバックの到着順に依存させない）
+    const got={};let remain=keys.length;
+    keys.forEach(k=>{
+      idbGet(k,v=>{
+        got[k]=v;remain--;
+        if(remain>0)return;
+        const rows=keys.map(k2=>{
+          const v2=got[k2];if(!v2)return '';
+          return `<button class="bk-row" onclick="restoreBackup('${k2}')"><div class="bk-main"><div class="bk-d">${esc(bkLabel(k2))}</div><div class="bk-n">きろく ${v2.n||0}件・${esc(bkTime(v2.at))}</div></div><span class="bk-arrow">›</span></button>`;
+        }).join('');
+        showModal('🛟 じどうバックアップ',`<div class="muted" style="margin-bottom:10px">タップすると、その控えの内容に戻せます（いまの状態も「復元する直前」として控えに残ります）。</div>${rows}`);
+      });
+    });
+  });
+}
+function restoreBackup(key){
+  idbGet(key,v=>{
+    if(!v||!v.json){toast('この控えは読めませんでした');return;}
+    let d=null;
+    try{d=normalize(JSON.parse(v.json));}catch(e){}
+    if(!d){toast('この控えは読めませんでした');return;}
+    if(!confirm('「'+bkLabel(key)+'」（きろく'+(v.n||0)+'件）に置き換えます。よろしいですか？'))return;
+    idbPut('pre-restore',{json:JSON.stringify(DB),at:Date.now(),n:recCount(DB)});
+    DB=d;
+    if(save())toast('🛟 復元しました');
+    closeModal();render();
+  });
+}
+
 /* ---- init ---- */
 render();
+
+/* ---- まもり（v1.2）: 起動時のケア ---- */
+// ① iOSに「このサイトのデータを自動で消さないで」とお願いする（対応OSでは削除されにくくなる）
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}
+// ② ホーム画面アプリではなくブラウザのタブで開いているときは、保存場所が別になる注意を出す
+let IS_APP=false;
+try{IS_APP=(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);}catch(e){}
+if(!IS_APP)document.getElementById('browserWarn').classList.add('show');
+// ③ 保存データが空で始まったときは、IndexedDBの控えから自動復元を試みる
+if(!_hadStored){
+  idbGet('mirror',m=>{
+    if(!m||!m.json)return;
+    let d=null;
+    try{d=normalize(JSON.parse(m.json));}catch(e){}
+    if(!d||recCount(d)===0)return;
+    if(recCount(DB)>0)return; // すでに新しいきろくが始まっていたら黙って上書きしない（控えは一覧から選べる）
+    DB=d;
+    save();render();
+    toast('🛟 自動バックアップから きろくを復元しました');
+  });
+}
+pruneSnaps();
+
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
 </body>
