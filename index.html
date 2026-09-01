@@ -583,7 +583,7 @@ function viewHome(){
     cd=`<div class="countdown">
       <div class="lbl">${d===0?'いよいよ本日出発！':'つぎの旅まで'}</div>
       <div class="big">${d===0?'🎉':'あと '+d}</div>
-      <div class="lbl">🧳 ${esc(upcoming.title)}（${fmtDate(upcoming.startDate)}〜）</div>
+      <div class="lbl">🧳 ${tripLabel(upcoming)}（${fmtDate(upcoming.startDate)}〜）</div>
     </div>`;
   }else{
     cd=`<div class="card" style="text-align:center">
@@ -593,7 +593,6 @@ function viewHome(){
       <button class="btn primary sm" style="margin-top:10px" onclick="openTrip()">＋ 旅を計画する</button>
     </div>`;
   }
-  const totalDays=DB.trips.filter(t=>t.startDate&&t.endDate).reduce((a,t)=>a+Math.max(1,daysUntil(t.endDate)-daysUntil(t.startDate)+1),0);
   const doneTrips=DB.trips.filter(t=>t.status==='done').length;
   // 次の目標サジェスト
   const lv=prefLevels();
@@ -616,12 +615,6 @@ function viewHome(){
     ${conq===47?'<div class="muted" style="margin-top:6px">🎊 全国制覇達成、おめでとうございます！</div>':''}
   </div>
   ${nextGoal}
-  <h2 class="sec">✨ ふたりの旅の実績</h2>
-  <div class="stats">
-    <div class="stat"><b>${DB.trips.length}</b><span>旅の回数</span></div>
-    <div class="stat"><b>${totalDays}</b><span>のべ旅日数</span></div>
-    <div class="stat"><b>${allSpots().length}</b><span>訪れた場所</span></div>
-  </div>
   <h2 class="sec">📮 未来へのメモ・申し送り</h2>
   ${homeNotes()}
   <h2 class="sec">🛟 じどうバックアップ</h2>
@@ -633,7 +626,7 @@ function viewHome(){
 }
 function homeNotes(){
   let all=DB.memos.map(m=>({...m,tripTitle:null}));
-  DB.trips.forEach(t=>(t.memos||[]).forEach(m=>all.push({...m,tripId:t.id,tripTitle:t.title})));
+  DB.trips.forEach(t=>(t.memos||[]).forEach(m=>all.push({...m,tripId:t.id,tripTitle:tripLabel(t)})));
   const notes=all.filter(m=>m.type==='note'||m.type==='learn')
     .sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,3);
   if(notes.length===0)return `<div class="card muted">💭 つぶやきタブに「学び」や「申し送り」を残すと、ここに出てきて次の旅で役立ちます。</div>`;
@@ -685,7 +678,7 @@ function prefInfo(code){
   }else{
     body=`<div class="muted">制覇レベル：<b style="color:var(--teal-d)">${lv.level===4?'👑 リピート':LV_LABEL[lv.level]}</b>（${lv.visits}回）</div>
     <h2 class="sec" style="margin-top:14px">🧳 この県を訪れた旅</h2>
-    ${trips.map(t=>`<div class="listitem"><div class="grow"><b>${esc(t.title)}</b><div class="muted">${fmtDate(t.startDate)}${t.endDate?'〜'+fmtDate(t.endDate):''}</div></div><a class="link" onclick="closeModal();openTripDetail('${t.id}')">開く →</a></div>`).join('')}
+    ${trips.map(t=>`<div class="listitem"><div class="grow"><b>${tripLabel(t)}</b><div class="muted">${fmtDate(t.startDate)}${t.endDate?'〜'+fmtDate(t.endDate):''}</div></div><a class="link" onclick="closeModal();openTripDetail('${t.id}')">開く →</a></div>`).join('')}
     ${spots.length?'<h2 class="sec">⭐ この県のマイ評価</h2>'+spots.map(s=>spotRow(s)).join(''):''}`;
   }
   showModal(`${p.name}（${p.region}）`,body);
@@ -702,7 +695,7 @@ function viewTrips(){
     return `<div class="card" onclick="openTripDetail('${t.id}')" style="cursor:pointer">
       <div class="row"><span class="tag ${t.status==='done'?'done':'plan'}">${t.status==='done'?'旅の記録':'計画中'}</span>
         <div class="grow"></div><span class="muted">${t.startDate?fmtDate(t.startDate)+(t.endDate?'〜'+fmtDate(t.endDate):''):'日程未定'}</span></div>
-      <div style="font-weight:800;font-size:16px;margin:6px 0 2px">${esc(t.title||'（無題の旅）')}</div>
+      <div style="font-weight:800;font-size:16px;margin:6px 0 2px">${tripLabel(t)}</div>
       <div>${prefs.map(n=>`<span class="chip">🗾 ${n}</span>`).join('')||'<span class="muted">行き先未設定</span>'}</div>
       <div class="row muted" style="margin-top:8px;font-size:12px">
         <span>✅ ${(t.checklist||[]).filter(c=>c.done).length}/${(t.checklist||[]).length}</span>
@@ -722,6 +715,11 @@ function tripBudget(t){
   const items=t.budget?.items||[];
   return {planned:items.reduce((a,i)=>a+(+i.planned||0),0),actual:items.reduce((a,i)=>a+(+i.actual||0),0)};
 }
+// 旅の名前は持たない設計＝行き先の県で旅を言い表す（複数県なら「・」でつなぐ）
+function tripLabel(t){
+  const names=(t.prefs||[]).map(pr=>prefByCode[pr.code]?.name.replace(/[都道府県]$/,'')).filter(Boolean);
+  return names.length?names.join('・'):'行き先未定の旅';
+}
 function tripDetail(id){
   const t=DB.trips.find(x=>x.id===id);if(!t)return '';
   const prefs=(t.prefs||[]).map(pr=>{const p=prefByCode[pr.code];return `<span class="chip">🗾 ${p?.name.replace(/[都道府県]$/,'')}・${LV_LABEL[pr.level||1]}</span>`;}).join('')||'<span class="muted">未設定</span>';
@@ -739,7 +737,7 @@ function tripDetail(id){
   <div class="row"><button class="x" onclick="closeModal()">✕</button><div class="grow"></div>
     <button class="btn ghost sm" onclick="openTrip('${t.id}')">✏️ 編集</button>
     ${t.status!=='done'?`<button class="btn teal sm" onclick="finishTrip('${t.id}')">📖 記録にする</button>`:''}</div>
-  <h3 style="margin-top:6px">${esc(t.title||'（無題の旅）')}</h3>
+  <h3 style="margin-top:6px">${tripLabel(t)}</h3>
   <div class="muted">${t.startDate?fmtYmd(t.startDate):'日程未定'}${t.endDate?' 〜 '+fmtYmd(t.endDate):''}　<span class="tag ${t.status==='done'?'done':'plan'}">${t.status==='done'?'記録':'計画中'}</span></div>
   <div style="margin-top:8px">${prefs}</div>
 
@@ -817,7 +815,7 @@ function viewRank(){
 let MEMO_FILTER='all';
 function viewMemos(){
   let all=DB.memos.map(m=>({...m,tripTitle:null}));
-  DB.trips.forEach(t=>(t.memos||[]).forEach(m=>all.push({...m,tripId:t.id,tripTitle:t.title})));
+  DB.trips.forEach(t=>(t.memos||[]).forEach(m=>all.push({...m,tripId:t.id,tripTitle:tripLabel(t)})));
   all.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   if(MEMO_FILTER!=='all')all=all.filter(m=>m.type===MEMO_FILTER);
   const seg=[['all','すべて'],['tsubuyaki','💭つぶやき'],['learn','💡学び'],['note','📮申し送り']];
@@ -863,8 +861,6 @@ function openTrip(id,presetPref){
   const prefChips=REGIONS.map(r=>`<div style="margin:6px 0 2px;font-size:11px;color:var(--sub);font-weight:800">${r}</div>`+
     PREFS.filter(p=>p.region===r).map(p=>`<span class="chip ${sel.has(p.code)?'on':''}" id="pc_${p.code}" onclick="togglePref('${p.code}')">${p.name.replace(/[都道府県]$/,'')}</span>`).join('')).join('');
   showModal(id?'旅を編集':'旅を計画',`
-    <label class="fld">旅の名前</label>
-    <input id="t_title" value="${esc(t?.title||'')}" placeholder="例）夏の北陸ぐるり旅">
     <div class="row">
       <div class="grow"><label class="fld">出発日</label><input id="t_start" type="date" value="${t?.startDate||''}"></div>
       <div class="grow"><label class="fld">帰る日</label><input id="t_end" type="date" value="${t?.endDate||''}"></div>
@@ -889,8 +885,8 @@ function togglePref(code){
 }
 function saveTrip(id){
   const prefs=[...window._prefSel].map(c=>({code:c,level:window._lvMap[c]||3}));
-  const data={title:val('t_title'),startDate:val('t_start'),endDate:val('t_end'),prefs};
-  if(!data.title){alert('旅の名前を入れてください');return;}
+  if(!prefs.length){alert('行き先の県を選んでください');return;}
+  const data={startDate:val('t_start'),endDate:val('t_end'),prefs};
   if(id){Object.assign(DB.trips.find(x=>x.id===id),data);}
   else{DB.trips.push({id:uid(),status:'plan',itinerary:[],checklist:[],budget:{items:[]},spots:[],memos:[],...data});}
   save();closeModal();
